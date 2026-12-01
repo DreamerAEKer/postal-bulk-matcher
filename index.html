@@ -679,6 +679,47 @@
       color: #b45309;
     }
 
+    .btn-lock-toggle {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #475569;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+
+    .btn-lock-toggle:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-lock-toggle.is-locked {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+      font-weight: 800;
+    }
+
+    .multi-sol-hint {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
     .expand-pill {
       font-size: 12px;
       font-weight: 700;
@@ -2135,9 +2176,13 @@
                   <input type="number" inputmode="numeric" min="0"
                     class="${isLocked ? 'locked' : ''}"
                     value="${targetQ}"
+                    onfocus="this.select()"
                     oninput="updateRateFixedQty(${idx}, this.value)">
                   <button onclick="stepRateQty(${idx}, ${targetQ}, 1)">+</button>
                 </div>
+                <button class="btn-lock-toggle ${isLocked ? 'is-locked' : ''}" onclick="toggleLockRate(${idx}, ${targetQ})" title="${isLocked ? 'แตะเพื่อปลดล็อกเป็นออโต้' : 'แตะเพื่อล็อกจำนวนนี้'}">
+                  ${isLocked ? '🔒 ล็อก' : '🔓 ออโต้'}
+                </button>
                 <button class="expand-pill" onclick="toggleExpandRate(${idx})">
                   ${r.expanded ? 'พับ ▴' : actionBtnLabel}
                 </button>
@@ -2153,14 +2198,25 @@
     // Render Overall Banner
     const overallRemain = Math.max(0, sumSolvedQty - grandRecordedQty);
     const isExactMatch = currentSolutions.length > 0 && sumSolvedQty === totalQty && sumSolvedAmt === totalAmount;
+    const unlockedCount = activeSelected.filter(r => r.fixedQty === null || r.fixedQty === '' || isNaN(r.fixedQty)).length;
+
+    let matchHeading = '';
+    if (isExactMatch) {
+      matchHeading = currentSolutions.length === 1
+        ? `✅ ยอดรวมตรงพอดี (คำตอบเดียวแม่นยำ 100%): ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} บาท`
+        : `✅ ยอดรวมตรงพอดี: ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} บาท`;
+    } else {
+      matchHeading = `⚠️ เรทที่เลือก: ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} ฿ (เป้า ${totalQty} ชิ้น / ${totalAmount.toLocaleString()} ฿)`;
+    }
+
+    const multiSolHintHtml = (isExactMatch && currentSolutions.length > 1 && unlockedCount > 2)
+      ? `<div class="multi-sol-hint">💡 มีหลายคำตอบที่เป็นไปได้ — กรอกล็อกจำนวนเรทที่มีน้อยชิ้นอีก <b>${unlockedCount - 2} เรท</b> เพื่อให้เหลือ 2 เรทสุดท้ายคำนวณตรง 100%</div>`
+      : '';
 
     overallBox.innerHTML = `
       <div class="sb-top">
         <span class="sb-match-tag" style="color: ${isExactMatch ? 'var(--success)' : 'var(--warning)'};">
-          ${isExactMatch
-            ? `✅ ยอดรวมตรงพอดี: ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} บาท`
-            : `⚠️ เรทที่เลือก: ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} ฿ (เป้า ${totalQty} ชิ้น / ${totalAmount.toLocaleString()} ฿)`
-          }
+          ${matchHeading}
         </span>
       </div>
       <div class="sb-pills">
@@ -2177,6 +2233,7 @@
           <span class="val">${completedRatesCount} / ${activeRateCount} เรท</span>
         </div>
       </div>
+      ${multiSolHintHtml}
     `;
 
     if (isExactMatch) {
@@ -2700,6 +2757,25 @@
     state.selectedSolutionIndex = 0;
     saveState();
     renderMainSolver();
+  }
+
+  function toggleLockRate(idx, currentSolvedQty) {
+    const activeSelected = getActiveSelectedRates();
+    const r = activeSelected[idx];
+    if (!r) return;
+    const isLocked = r.fixedQty !== null && r.fixedQty !== '' && !isNaN(r.fixedQty);
+    if (isLocked) {
+      r.fixedQty = null;
+      state.selectedSolutionIndex = 0;
+      updateAll();
+      showToast(`🔓 ปลดล็อกเรท ${r.price}฿ แล้ว`);
+    } else {
+      const q = Math.max(0, parseInt(currentSolvedQty, 10) || 0);
+      r.fixedQty = q;
+      state.selectedSolutionIndex = 0;
+      updateAll();
+      showToast(`🔒 ล็อกเรท ${r.price}฿ = ${q} ชิ้น แล้ว`);
+    }
   }
 
   function unlockAllRates() {
