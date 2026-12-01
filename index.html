@@ -1711,11 +1711,43 @@
     const rLast2 = sortedByDist[K - 1];
     const currentCounts = new Array(K).fill(0);
     const allPrices = sortedByDist.map(r => r.price);
+    const allIntPrices = Number.isInteger(remAmount) && allPrices.every(Number.isInteger);
+    const pRef = allPrices[K - 1];
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        const t = a % b;
+        a = b;
+        b = t;
+      }
+      return a;
+    }
+
+    const remMinP = new Array(K).fill(Infinity);
+    const remMaxP = new Array(K).fill(-Infinity);
+    const remGcd = new Array(K).fill(0);
+    for (let i = K - 1; i >= 0; i--) {
+      if (i < K - 1) {
+        remMinP[i] = Math.min(allPrices[i + 1], remMinP[i + 1]);
+        remMaxP[i] = Math.max(allPrices[i + 1], remMaxP[i + 1]);
+      }
+      if (allIntPrices) {
+        let g = 0;
+        for (let j = i; j < K - 1; j++) {
+          g = gcd(g, allPrices[j] - pRef);
+        }
+        remGcd[i] = g;
+      }
+    }
+
     let steps = 0;
     const MAX_STEPS = 80000;
 
     function backtrack(idx, qtyLeft, amountLeft) {
       if (solutions.length >= MAX_SOLUTIONS || steps >= MAX_STEPS) return;
+      if (allIntPrices && remGcd[idx] > 1 && (amountLeft - qtyLeft * pRef) % remGcd[idx] !== 0) return;
       steps++;
 
       if (idx === K - 2) {
@@ -1755,21 +1787,18 @@
       const remainingSlots = K - 1 - idx;
       const maxQ = qtyLeft - remainingSlots * minQtyPerRate;
       const minQ = minQtyPerRate;
-
-      let remMinP = Infinity;
-      let remMaxP = -Infinity;
-      for (let j = idx + 1; j < K; j++) {
-        if (allPrices[j] < remMinP) remMinP = allPrices[j];
-        if (allPrices[j] > remMaxP) remMaxP = allPrices[j];
-      }
+      const nextMinP = remMinP[idx];
+      const nextMaxP = remMaxP[idx];
+      const nextGcd = remGcd[idx + 1];
 
       for (let q = minQ; q <= maxQ; q++) {
         const nextQty = qtyLeft - q;
         const nextAmt = amountLeft - q * pCurrent;
-        if (nextAmt < nextQty * remMinP || nextAmt > nextQty * remMaxP) continue;
+        if (nextAmt < nextQty * nextMinP || nextAmt > nextQty * nextMaxP) continue;
+        if (allIntPrices && nextGcd > 1 && (nextAmt - nextQty * pRef) % nextGcd !== 0) continue;
         currentCounts[idx] = q;
         backtrack(idx + 1, nextQty, nextAmt);
-        if (solutions.length >= MAX_SOLUTIONS) return;
+        if (solutions.length >= MAX_SOLUTIONS || steps >= MAX_STEPS) return;
       }
     }
 
