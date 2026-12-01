@@ -1491,6 +1491,66 @@
     } catch (e) {}
   }
 
+  function findOfficialPresetByPrice(price, isAR, mode) {
+    const groups = mode === 'ems' ? ['ems'] : ['reg', 'ecopost', 'parcel'];
+    for (const grpKey of groups) {
+      const found = (PRESET_GROUPS[grpKey] || []).find(
+        p => p.price === Number(price) && !!p.isAR === !!isAR
+      );
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function deduplicateAndMigrateRates(rates, mode) {
+    if (!Array.isArray(rates)) return [];
+    const grouped = new Map();
+    const defaultPfx = mode === 'ems' ? 'ED' : 'RJ';
+
+    rates.forEach(r => {
+      const price = Number(r.price);
+      if (!price || isNaN(price)) return;
+      const isAR = !!r.isAR;
+      const key = `${price}_${isAR ? 1 : 0}`;
+      const entries = Array.isArray(r.entries) ? r.entries : [];
+      const hasFixed = r.fixedQty !== null && r.fixedQty !== '' && !isNaN(r.fixedQty);
+      const fixedVal = hasFixed ? Math.round(Number(r.fixedQty)) : null;
+
+      if (!grouped.has(key)) {
+        const tpl = findOfficialPresetByPrice(price, isAR, mode);
+        grouped.set(key, {
+          id: tpl ? tpl.id : r.id,
+          price: tpl ? tpl.price : price,
+          label: tpl ? tpl.label : r.label,
+          isAR,
+          ...(tpl && tpl.basePrice !== undefined ? { basePrice: tpl.basePrice } : {}),
+          ...(tpl && tpl.hasFuel ? { hasFuel: tpl.hasFuel } : {}),
+          ...(tpl && tpl.heavy ? { heavy: tpl.heavy } : {}),
+          mode: mode || 'non_ems',
+          fixedQty: fixedVal,
+          allFixed: hasFixed,
+          expanded: !!r.expanded,
+          draftPrefix: r.draftPrefix || defaultPfx,
+          draftStart8: r.draftStart8 || '',
+          entries: [...entries]
+        });
+      } else {
+        const acc = grouped.get(key);
+        acc.entries.push(...entries);
+        if (acc.allFixed && hasFixed) {
+          acc.fixedQty += fixedVal;
+        } else {
+          acc.allFixed = false;
+          acc.fixedQty = null;
+        }
+        acc.expanded = acc.expanded || !!r.expanded;
+        if (!acc.draftStart8 && r.draftStart8) acc.draftStart8 = r.draftStart8;
+      }
+    });
+
+    return Array.from(grouped.values()).map(({ allFixed, ...rest }) => rest);
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1524,12 +1584,12 @@
           if (Array.isArray(parsed.customRates)) state.customRates = parsed.customRates;
           if (parsed.selectedSolutionIndex !== undefined) state.selectedSolutionIndex = parsed.selectedSolutionIndex;
 
+          applyFuelChargeToPresets();
+          state.customRates = state.customRates.filter(r =>
+            !findOfficialPresetByPrice(r.price, !!r.isAR, r.mode || 'non_ems')
+          );
           ['non_ems', 'ems'].forEach(m => {
-            (state.selectedRatesByMode[m] || []).forEach(r => {
-              if (!Array.isArray(r.entries)) r.entries = [];
-              if (!r.draftPrefix) r.draftPrefix = m === 'ems' ? 'ED' : 'RJ';
-              if (r.draftStart8 === undefined) r.draftStart8 = '';
-            });
+            state.selectedRatesByMode[m] = deduplicateAndMigrateRates(state.selectedRatesByMode[m] || [], m);
           });
         }
       }
@@ -1784,6 +1844,7 @@
     const tabList = PRESET_GROUPS[currentTab] || [];
     const activeSelected = getActiveSelectedRates();
     const selectedMap = new Map(activeSelected.map(r => [r.id, r]));
+    const selectedByPriceMap = new Map(activeSelected.map(r => [`${r.price}_${r.isAR ? 1 : 0}`, r]));
 
     const hasHeavy = tabList.some(r => r.heavy);
     const heavyBtn = document.getElementById('btnToggleHeavyWeights');
@@ -1795,7 +1856,7 @@
     if (arCb) arCb.checked = !!state.showARPresets;
 
     const visibleTabList = tabList.filter(item => {
-      if (selectedMap.has(item.id)) return true;
+      if (selectedMap.has(item.id) || selectedByPriceMap.has(`${item.price}_${item.isAR ? 1 : 0}`)) return true;
       if (!state.showARPresets && item.isAR) return false;
       if (!state.showHeavyWeights && item.heavy) return false;
       return true;
@@ -1806,12 +1867,12 @@
     const list = [...visibleTabList, ...applicableCustom];
 
     grid.innerHTML = list.map(item => {
-      const selObj = selectedMap.get(item.id);
+      const selObj = selectedMap.get(item.id) || selectedByPriceMap.get(`${item.price}_${item.isAR ? 1 : 0}`);
       const isSel = !!selObj;
       let qtyBadge = '';
       if (isSel) {
-        const q = activeSolution[item.id] !== undefined
-          ? activeSolution[item.id]
+        const q = activeSolution[selObj.id] !== undefined
+          ? activeSolution[selObj.id]
           : (selObj.fixedQty !== null && selObj.fixedQty !== '' ? Number(selObj.fixedQty) : null);
         if (q !== null && q > 0) {
           qtyBadge = `<span class="r-qty-badge">${q.toLocaleString()} ชิ้น</span>`;
@@ -2415,22 +2476,22 @@
 
   function toggleSelectRate(rateId) {
     const activeSelected = getActiveSelectedRates();
-    const idx = activeSelected.findIndex(r => r.id === rateId);
+    const tpl = findCatalogRateById(rateId);
+    const idx = activeSelected.findIndex(r =>
+      r.id === rateId || (tpl && r.price === tpl.price && !!r.isAR === !!tpl.isAR)
+    );
     if (idx >= 0) {
       activeSelected.splice(idx, 1);
-    } else {
-      const tpl = findCatalogRateById(rateId);
-      if (tpl) {
-        const defaultPfx = getDefaultPrefixForTab();
-        activeSelected.push({
-          ...tpl,
-          fixedQty: null,
-          expanded: false,
-          draftPrefix: defaultPfx,
-          draftStart8: '',
-          entries: []
-        });
-      }
+    } else if (tpl) {
+      const defaultPfx = getDefaultPrefixForTab();
+      activeSelected.push({
+        ...tpl,
+        fixedQty: null,
+        expanded: false,
+        draftPrefix: defaultPfx,
+        draftStart8: '',
+        entries: []
+      });
     }
     sortRatesByPrice(activeSelected);
     state.selectedSolutionIndex = 0;
@@ -2676,20 +2737,46 @@
       showToast('กรุณากรอกราคา (บาท)');
       return;
     }
+    const isAR = arEl.checked;
+    const activeSelected = getActiveSelectedRates();
+    const alreadySelected = activeSelected.some(r => r.price === price && !!r.isAR === !!isAR);
+    if (alreadySelected) {
+      showToast(`เรท ${price}฿${isAR ? ' (AR)' : ''} มีอยู่แล้วในรายการ`);
+      return;
+    }
+
+    const officialMatch = findOfficialPresetByPrice(price, isAR, state.activeMode);
+    if (officialMatch) {
+      activeSelected.push({
+        ...officialMatch,
+        fixedQty: null,
+        expanded: false,
+        draftPrefix: getDefaultPrefixForTab(),
+        draftStart8: '',
+        entries: []
+      });
+      sortRatesByPrice(activeSelected);
+      pEl.value = '';
+      lEl.value = '';
+      arEl.checked = false;
+      updateAll();
+      showToast(`เพิ่มเรท ${price}฿ (${officialMatch.label}) เรียบร้อย`);
+      return;
+    }
+
     const newRate = {
       id: 'cust_' + Date.now(),
       price,
       label: lEl.value.trim() || `เรท ${price}฿`,
-      isAR: arEl.checked,
+      isAR,
       mode: state.activeMode
     };
     state.customRates.push(newRate);
-    const activeSelected = getActiveSelectedRates();
     activeSelected.push({
       ...newRate,
       fixedQty: null,
       expanded: false,
-      draftPrefix: state.activeMode === 'ems' ? 'ED' : 'RJ',
+      draftPrefix: getDefaultPrefixForTab(),
       draftStart8: '',
       entries: []
     });
@@ -3045,7 +3132,7 @@
     state.currentPresetTab = restoredTab;
     state.targetTotalQty = job.targetTotalQty || 0;
     state.targetTotalAmount = job.targetTotalAmount || 0;
-    setActiveSelectedRates(JSON.parse(JSON.stringify(job.selectedRates || [])));
+    setActiveSelectedRates(deduplicateAndMigrateRates(JSON.parse(JSON.stringify(job.selectedRates || [])), state.activeMode));
     state.selectedSolutionIndex = 0;
 
     document.getElementById('targetTotalQty').value = state.targetTotalQty || '';
