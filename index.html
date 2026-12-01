@@ -2163,7 +2163,6 @@
                 <span class="s-price-box">เรท ${r.price} ฿</span>
                 ${r.isAR ? '<span class="badge-ar" style="font-size:11px; padding:1px 6px;">AR</span>' : ''}
                 <span style="font-size:12px; color:var(--text-muted);">${r.label}</span>
-                ${isLocked ? `<span style="font-size:11px; font-weight:700; color:#b45309; background:#fef3c7; padding:1px 6px; border-radius:4px;" onclick="event.stopPropagation(); updateRateFixedQty(${idx}, '')">🔒 ล็อก (แตะปลด)</span>` : ''}
               </div>
               <div class="s-amount-text">เป็นเงิน ${subAmt.toLocaleString()} ฿</div>
             </div>
@@ -2177,7 +2176,8 @@
                     class="${isLocked ? 'locked' : ''}"
                     value="${targetQ}"
                     onfocus="this.select()"
-                    oninput="updateRateFixedQty(${idx}, this.value)">
+                    oninput="onRateQtyTyping(${idx}, this.value)"
+                    onchange="clearTimeout(qtyInputTimer); updateRateFixedQty(${idx}, this.value)">
                   <button onclick="stepRateQty(${idx}, ${targetQ}, 1)">+</button>
                 </div>
                 <button class="btn-lock-toggle ${isLocked ? 'is-locked' : ''}" onclick="toggleLockRate(${idx}, ${targetQ})" title="${isLocked ? 'แตะเพื่อปลดล็อกเป็นออโต้' : 'แตะเพื่อล็อกจำนวนนี้'}">
@@ -2737,7 +2737,18 @@
     showToast('ล้างรายการคีย์ทั้งหมดแล้ว');
   }
 
+  let qtyInputTimer = null;
+
+  function onRateQtyTyping(idx, val) {
+    clearTimeout(qtyInputTimer);
+    if (val === '' || val === null) return;
+    qtyInputTimer = setTimeout(() => {
+      updateRateFixedQty(idx, val);
+    }, 550);
+  }
+
   function stepRateQty(idx, currentSolvedQty, delta) {
+    clearTimeout(qtyInputTimer);
     const activeSelected = getActiveSelectedRates();
     if (!activeSelected[idx]) return;
     const nextVal = Math.max(0, (parseInt(currentSolvedQty, 10) || 0) + delta);
@@ -2747,6 +2758,7 @@
   }
 
   function updateRateFixedQty(idx, val) {
+    clearTimeout(qtyInputTimer);
     const activeSelected = getActiveSelectedRates();
     if (!activeSelected[idx]) return;
     if (val === '' || val === null) {
@@ -2760,6 +2772,7 @@
   }
 
   function toggleLockRate(idx, currentSolvedQty) {
+    clearTimeout(qtyInputTimer);
     const activeSelected = getActiveSelectedRates();
     const r = activeSelected[idx];
     if (!r) return;
