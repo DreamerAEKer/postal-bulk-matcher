@@ -1126,7 +1126,7 @@
 
     <!-- แถบแจ้งสถานะโหมดบริการ (EMS แยกเด็ดขาด / ลงทะเบียนรวมกันได้) -->
     <div id="serviceModeNotice" class="service-category-badge non-ems-mode">
-      <span id="serviceModeText">📮 หมวดไปรษณียภัณฑ์ & พัสดุ (สามารถรวมเรทลงทะเบียน/eCo-Post ด้วยกันได้)</span>
+      <span id="serviceModeText">📮 หมวดไปรษณียภัณฑ์ & พัสดุ (สามารถรวมเรทลงทะเบียน/eCo-Post/พัสดุด้วยกันได้)</span>
       <label id="fuelChargeToggleWrap" style="display: none; font-size: 11.5px; font-weight: 800; background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; padding: 2px 8px; border-radius: 99px; cursor: pointer; align-items: center; gap: 4px;">
         <input type="checkbox" id="fuelChargeCheckbox" checked onchange="toggleFuelCharge()">
         <span>⛽ Fuel Charge (+3฿)</span>
@@ -1134,14 +1134,14 @@
     </div>
 
     <div class="service-tabs">
-      <button class="srv-tab active" id="tab_reg_doc" onclick="switchServiceTab('reg_doc')">
-        📮 ลงทะเบียนเดิม
-      </button>
-      <button class="srv-tab" id="tab_reg_2568" onclick="switchServiceTab('reg_2568')">
-        📮 ลงทะเบียน (ใหม่)
+      <button class="srv-tab active" id="tab_reg" onclick="switchServiceTab('reg')">
+        📮 ลงทะเบียน
       </button>
       <button class="srv-tab" id="tab_ecopost" onclick="switchServiceTab('ecopost')">
         📦 eCo-Post
+      </button>
+      <button class="srv-tab" id="tab_parcel" onclick="switchServiceTab('parcel')">
+        📦 พัสดุไปรษณีย์
       </button>
       <button class="srv-tab" id="tab_ems" onclick="switchServiceTab('ems')">
         ⚡ EMS (แยกเฉพาะ)
@@ -1152,7 +1152,14 @@
       <span style="font-size: 12px; font-weight: 700; color: #475569;" id="catalogSectionHint">
         จิ้มเรทที่มีในใบนำส่ง (แตะซ้ำเพื่อลบออก):
       </span>
-      <div style="display: flex; gap: 4px;">
+      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; background: #f8fafc; border: 1px solid #cbd5e1; padding: 2px 7px; border-radius: 7px;">
+          <input type="checkbox" id="showARPresetsCheckbox" checked onchange="toggleShowARPresets()">
+          <span>แสดง +ตอบรับ (AR)</span>
+        </label>
+        <button class="btn-sm" id="btnToggleHeavyWeights" style="display: none; padding: 2px 7px; font-size: 11px;" onclick="toggleShowHeavyWeights()">
+          แสดงน้ำหนักเพิ่มเติม ▾
+        </button>
         <button class="btn-sm" style="padding: 2px 7px; font-size: 11px;" onclick="clearActiveSelectedRates()">
           🧹 ล้างเรทที่เลือก
         </button>
@@ -1322,62 +1329,92 @@
   }
 
   const PRESET_GROUPS = {
-    reg_doc: [
-      { id: 'r19', price: 19, label: 'ลงทะเบียน พิกัด 1', isAR: false, mode: 'non_ems' },
-      { id: 'r22ar', price: 22, label: '19 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'r24', price: 24, label: 'ลงทะเบียน พิกัด 2', isAR: false, mode: 'non_ems' },
-      { id: 'r27ar', price: 27, label: '24 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'r29', price: 29, label: 'ลงทะเบียน พิกัด 3', isAR: false, mode: 'non_ems' },
-      { id: 'r30', price: 30, label: 'ลงทะเบียน 30฿', isAR: false, mode: 'non_ems' },
-      { id: 'r32ar', price: 32, label: '29 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'r33ar', price: 33, label: '30 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'r37', price: 37, label: 'ลงทะเบียน 37฿', isAR: false, mode: 'non_ems' },
-      { id: 'r40ar', price: 40, label: '37 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'r62', price: 62, label: 'ลงทะเบียน 62฿', isAR: false, mode: 'non_ems' },
-      { id: 'r77', price: 77, label: 'ลงทะเบียน 77฿', isAR: false, mode: 'non_ems' }
-    ],
-    reg_2568: [
-      { id: 'n18', price: 18, label: 'ซอง ≤10g (5+13)', isAR: false, mode: 'non_ems' },
-      { id: 'n21ar', price: 21, label: '18 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'n20', price: 20, label: 'ซอง ≤20g (7+13)', isAR: false, mode: 'non_ems' },
-      { id: 'n23ar', price: 23, label: '20 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'n23', price: 23, label: 'ซอง ≤100g (10+13)', isAR: false, mode: 'non_ems' },
-      { id: 'n26ar', price: 26, label: '23 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'n28', price: 28, label: 'ซอง ≤250g (15+13)', isAR: false, mode: 'non_ems' },
-      { id: 'n31ar', price: 31, label: '28 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'n38', price: 38, label: 'ซอง ≤500g (25+13)', isAR: false, mode: 'non_ems' },
-      { id: 'n41ar', price: 41, label: '38 + ตอบรับ AR 3฿', isAR: true, mode: 'non_ems' },
-      { id: 'n48', price: 48, label: 'ซอง ≤1kg (35+13)', isAR: false, mode: 'non_ems' },
-      { id: 'n68', price: 68, label: 'ซอง ≤2kg (55+13)', isAR: false, mode: 'non_ems' }
+    reg: [
+      { id: 'reg_e10', price: 18, label: 'ซอง ≤10g', isAR: false, mode: 'non_ems' },
+      { id: 'reg_e10_ar', price: 21, label: 'ซอง ≤10g + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_e20', price: 19, label: 'ซอง ≤20g', isAR: false, mode: 'non_ems' },
+      { id: 'reg_e20_ar', price: 22, label: 'ซอง ≤20g + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_e100', price: 24, label: 'ซอง ≤100g', isAR: false, mode: 'non_ems' },
+      { id: 'reg_e100_ar', price: 27, label: 'ซอง ≤100g + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_e250', price: 30, label: 'ซอง ≤250g', isAR: false, mode: 'non_ems' },
+      { id: 'reg_e250_ar', price: 33, label: 'ซอง ≤250g + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_e500', price: 36, label: 'ซอง ≤500g', isAR: false, mode: 'non_ems' },
+      { id: 'reg_e500_ar', price: 39, label: 'ซอง ≤500g + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_e1k', price: 53, label: 'ซอง ≤1kg', isAR: false, mode: 'non_ems' },
+      { id: 'reg_e1k_ar', price: 56, label: 'ซอง ≤1kg + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_e2k', price: 75, label: 'ซอง ≤2kg', isAR: false, mode: 'non_ems' },
+      { id: 'reg_e2k_ar', price: 78, label: 'ซอง ≤2kg + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_p500', price: 49, label: 'หีบห่อ ≤500g', isAR: false, mode: 'non_ems' },
+      { id: 'reg_p500_ar', price: 52, label: 'หีบห่อ ≤500g + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_p1k', price: 60, label: 'หีบห่อ ≤1kg', isAR: false, mode: 'non_ems' },
+      { id: 'reg_p1k_ar', price: 63, label: 'หีบห่อ ≤1kg + ตอบรับ 3฿', isAR: true, mode: 'non_ems' },
+      { id: 'reg_p2k', price: 77, label: 'หีบห่อ ≤2kg', isAR: false, mode: 'non_ems' },
+      { id: 'reg_p2k_ar', price: 80, label: 'หีบห่อ ≤2kg + ตอบรับ 3฿', isAR: true, mode: 'non_ems' }
     ],
     ecopost: [
       { id: 'eco20', basePrice: 20, price: 23, label: 'eCo-Post ≤20g', isAR: false, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco20_ar', basePrice: 23, price: 26, label: 'eCo-Post ≤20g + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' },
       { id: 'eco22', basePrice: 22, price: 25, label: 'eCo-Post ≤100g', isAR: false, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco22_ar', basePrice: 25, price: 28, label: 'eCo-Post ≤100g + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' },
       { id: 'eco26', basePrice: 26, price: 29, label: 'eCo-Post ≤250g', isAR: false, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco26_ar', basePrice: 29, price: 32, label: 'eCo-Post ≤250g + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' },
       { id: 'eco30', basePrice: 30, price: 33, label: 'eCo-Post ≤500g', isAR: false, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco30_ar', basePrice: 33, price: 36, label: 'eCo-Post ≤500g + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' },
       { id: 'eco40', basePrice: 40, price: 43, label: 'eCo-Post ≤1kg', isAR: false, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco40_ar', basePrice: 43, price: 46, label: 'eCo-Post ≤1kg + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' },
       { id: 'eco60', basePrice: 60, price: 63, label: 'eCo-Post ≤2kg', isAR: false, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco60_ar', basePrice: 63, price: 66, label: 'eCo-Post ≤2kg + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' },
       { id: 'eco80', basePrice: 80, price: 83, label: 'eCo-Post ≤4kg', isAR: false, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco80_ar', basePrice: 83, price: 86, label: 'eCo-Post ≤4kg + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' },
       { id: 'eco120', basePrice: 120, price: 123, label: 'eCo-Post ≤6kg', isAR: false, hasFuel: true, mode: 'non_ems' },
-      { id: 'eco160', basePrice: 160, price: 163, label: 'eCo-Post ≤10kg', isAR: false, hasFuel: true, mode: 'non_ems' }
+      { id: 'eco120_ar', basePrice: 123, price: 126, label: 'eCo-Post ≤6kg + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco160', basePrice: 160, price: 163, label: 'eCo-Post ≤10kg', isAR: false, hasFuel: true, mode: 'non_ems' },
+      { id: 'eco160_ar', basePrice: 163, price: 166, label: 'eCo-Post ≤10kg + ตอบรับ 3฿', isAR: true, hasFuel: true, mode: 'non_ems' }
     ],
+    parcel: Array.from({ length: 20 }, (_, i) => {
+      const kg = i + 1;
+      const base = 25 + i * 20;
+      const heavy = kg > 10;
+      return [
+        { id: `par_${kg}k`, price: base, label: `พัสดุ ≤${kg}kg`, isAR: false, heavy, mode: 'non_ems' },
+        { id: `par_${kg}k_ar`, price: base + 3, label: `พัสดุ ≤${kg}kg + ตอบรับ 3฿`, isAR: true, heavy, mode: 'non_ems' }
+      ];
+    }).flat(),
     ems: [
-      { id: 'e32', basePrice: 32, price: 35, label: 'EMS ≤20g', isAR: false, hasFuel: true, mode: 'ems' },
-      { id: 'e44_ar', basePrice: 44, price: 47, label: 'EMS ≤20g + AR 12฿', isAR: true, hasFuel: true, mode: 'ems' },
-      { id: 'e37', basePrice: 37, price: 40, label: 'EMS ≤100g', isAR: false, hasFuel: true, mode: 'ems' },
-      { id: 'e49_ar', basePrice: 49, price: 52, label: 'EMS ≤100g + AR 12฿', isAR: true, hasFuel: true, mode: 'ems' },
-      { id: 'e42', basePrice: 42, price: 45, label: 'EMS ≤250g', isAR: false, hasFuel: true, mode: 'ems' },
-      { id: 'e54_ar', basePrice: 54, price: 57, label: 'EMS ≤250g + AR 12฿', isAR: true, hasFuel: true, mode: 'ems' },
-      { id: 'e52', basePrice: 52, price: 55, label: 'EMS ≤500g', isAR: false, hasFuel: true, mode: 'ems' },
-      { id: 'e64_ar', basePrice: 64, price: 67, label: 'EMS ≤500g + AR 12฿', isAR: true, hasFuel: true, mode: 'ems' },
-      { id: 'e67', basePrice: 67, price: 70, label: 'EMS ≤1kg', isAR: false, hasFuel: true, mode: 'ems' },
-      { id: 'e79_ar', basePrice: 79, price: 82, label: 'EMS ≤1kg + AR 12฿', isAR: true, hasFuel: true, mode: 'ems' },
-      { id: 'e82', basePrice: 82, price: 85, label: 'EMS ≤1.5kg', isAR: false, hasFuel: true, mode: 'ems' },
-      { id: 'e94_ar', basePrice: 94, price: 97, label: 'EMS ≤1.5kg + AR 12฿', isAR: true, hasFuel: true, mode: 'ems' },
-      { id: 'e97', basePrice: 97, price: 100, label: 'EMS ≤2kg', isAR: false, hasFuel: true, mode: 'ems' },
-      { id: 'e109_ar', basePrice: 109, price: 112, label: 'EMS ≤2kg + AR 12฿', isAR: true, hasFuel: true, mode: 'ems' },
-      { id: 'e112', basePrice: 112, price: 115, label: 'EMS ≤2.5kg', isAR: false, hasFuel: true, mode: 'ems' },
-      { id: 'e127', basePrice: 127, price: 130, label: 'EMS ≤3kg', isAR: false, hasFuel: true, mode: 'ems' }
+      ...[
+        { id: 'e20g', basePrice: 32, label: 'EMS ≤20g', heavy: false },
+        { id: 'e100g', basePrice: 37, label: 'EMS ≤100g', heavy: false },
+        { id: 'e250g', basePrice: 42, label: 'EMS ≤250g', heavy: false },
+        { id: 'e500g', basePrice: 52, label: 'EMS ≤500g', heavy: false },
+        { id: 'e1k', basePrice: 67, label: 'EMS ≤1kg', heavy: false },
+        { id: 'e1_5k', basePrice: 82, label: 'EMS ≤1.5kg', heavy: false },
+        { id: 'e2k', basePrice: 97, label: 'EMS ≤2kg', heavy: false },
+        { id: 'e2_5k', basePrice: 100, label: 'EMS ≤2.5kg', heavy: false },
+        { id: 'e3k', basePrice: 105, label: 'EMS ≤3kg', heavy: false },
+        { id: 'e3_5k', basePrice: 110, label: 'EMS ≤3.5kg', heavy: false },
+        { id: 'e5k', basePrice: 120, label: 'EMS ≤5kg', heavy: false },
+        { id: 'e5_5k', basePrice: 130, label: 'EMS ≤5.5kg', heavy: true },
+        { id: 'e6k', basePrice: 140, label: 'EMS ≤6kg', heavy: true },
+        { id: 'e6_5k', basePrice: 150, label: 'EMS ≤6.5kg', heavy: true },
+        { id: 'e7k', basePrice: 160, label: 'EMS ≤7kg', heavy: true },
+        { id: 'e7_5k', basePrice: 170, label: 'EMS ≤7.5kg', heavy: true },
+        { id: 'e8k', basePrice: 180, label: 'EMS ≤8kg', heavy: true },
+        { id: 'e8_5k', basePrice: 190, label: 'EMS ≤8.5kg', heavy: true },
+        { id: 'e9k', basePrice: 200, label: 'EMS ≤9kg', heavy: true },
+        { id: 'e9_5k', basePrice: 210, label: 'EMS ≤9.5kg', heavy: true },
+        { id: 'e10k', basePrice: 220, label: 'EMS ≤10kg', heavy: true },
+        ...Array.from({ length: 14 }, (_, i) => {
+          const kg = 11 + i;
+          return { id: `e${kg}k`, basePrice: 230 + i * 10, label: `EMS ≤${kg}kg`, heavy: true };
+        }),
+        ...Array.from({ length: 6 }, (_, i) => {
+          const kg = 25 + i;
+          return { id: `e${kg}k`, basePrice: 380 + i * 20, label: `EMS ≤${kg}kg`, heavy: true };
+        })
+      ].flatMap(item => [
+        { id: item.id, basePrice: item.basePrice, price: item.basePrice + 3, label: item.label, isAR: false, hasFuel: true, heavy: item.heavy, mode: 'ems' },
+        { id: `${item.id}_ar`, basePrice: item.basePrice + 12, price: item.basePrice + 15, label: `${item.label} + ตอบรับ 12฿`, isAR: true, hasFuel: true, heavy: item.heavy, mode: 'ems' }
+      ])
     ]
   };
 
@@ -1386,11 +1423,13 @@
 
   // State separated by service category:
   // - EMS mode is completely independent (never mixes with non-ems).
-  // - Non-EMS modes (reg_doc, reg_2568, ecopost) can be combined together.
+  // - Non-EMS modes (reg, ecopost, parcel) can be combined together.
   let state = {
-    currentPresetTab: 'reg_doc',
+    currentPresetTab: 'reg',
     activeMode: 'non_ems', // 'ems' or 'non_ems'
     useFuelCharge: true,
+    showARPresets: true,
+    showHeavyWeights: false,
     showPosLog: false,
     showOnPageHistory: true,
     targetTotalQty: 0,
@@ -1404,6 +1443,26 @@
   };
 
   let currentSolutions = [];
+
+  function getDefaultPrefixForTab(tabKey = state.currentPresetTab) {
+    if (tabKey === 'ems' || state.activeMode === 'ems') return 'ED';
+    if (tabKey === 'parcel') return 'PB';
+    if (tabKey === 'ecopost') return 'LP';
+    return 'RJ';
+  }
+
+  function applyFuelChargeToPresets() {
+    const surcharge = state.useFuelCharge ? 3 : 0;
+    ['ems', 'ecopost'].forEach(grpKey => {
+      (PRESET_GROUPS[grpKey] || []).forEach(r => {
+        if (r.hasFuel && r.basePrice !== undefined) {
+          r.price = r.basePrice + surcharge;
+        }
+      });
+    });
+    const fuelCb = document.getElementById('fuelChargeCheckbox');
+    if (fuelCb) fuelCb.checked = !!state.useFuelCharge;
+  }
 
   function getActiveSelectedRates() {
     if (!state.selectedRatesByMode) {
@@ -1449,8 +1508,16 @@
           }
 
           if (parsed.currentPresetTab) state.currentPresetTab = parsed.currentPresetTab;
+          if (state.currentPresetTab === 'reg_doc' || state.currentPresetTab === 'reg_2568') {
+            state.currentPresetTab = 'reg';
+          }
+          if (!PRESET_GROUPS[state.currentPresetTab]) {
+            state.currentPresetTab = 'reg';
+          }
           state.activeMode = state.currentPresetTab === 'ems' ? 'ems' : 'non_ems';
           if (parsed.useFuelCharge !== undefined) state.useFuelCharge = parsed.useFuelCharge;
+          if (parsed.showARPresets !== undefined) state.showARPresets = parsed.showARPresets;
+          if (parsed.showHeavyWeights !== undefined) state.showHeavyWeights = parsed.showHeavyWeights;
           if (parsed.showPosLog !== undefined) state.showPosLog = parsed.showPosLog;
           if (parsed.targetTotalQty !== undefined) state.targetTotalQty = parsed.targetTotalQty;
           if (parsed.targetTotalAmount !== undefined) state.targetTotalAmount = parsed.targetTotalAmount;
@@ -1467,6 +1534,7 @@
         }
       }
     } catch (e) {}
+    applyFuelChargeToPresets();
     updateHistoryCountBadge();
   }
 
@@ -1542,9 +1610,12 @@
     const rLast2 = sortedByDist[K - 1];
     const currentCounts = new Array(K).fill(0);
     const allPrices = sortedByDist.map(r => r.price);
+    let steps = 0;
+    const MAX_STEPS = 80000;
 
     function backtrack(idx, qtyLeft, amountLeft) {
-      if (solutions.length >= MAX_SOLUTIONS) return;
+      if (solutions.length >= MAX_SOLUTIONS || steps >= MAX_STEPS) return;
+      steps++;
 
       if (idx === K - 2) {
         const p1 = rLast1.price;
@@ -1624,10 +1695,11 @@
       pool = [...(PRESET_GROUPS.ems || [])];
     } else {
       // Non-EMS: can combine current tab + custom rates
-      const tabPool = PRESET_GROUPS[state.currentPresetTab] || PRESET_GROUPS.reg_doc;
+      const tabPool = PRESET_GROUPS[state.currentPresetTab] || PRESET_GROUPS.reg;
       pool = [...tabPool, ...state.customRates.filter(r => r.mode !== 'ems')];
     }
 
+    const defaultPfx = getDefaultPrefixForTab();
     for (let numRates = 1; numRates <= Math.min(5, pool.length); numRates++) {
       const foundCombo = findCombinationSolve(pool, numRates, totalQty, totalAmount);
       if (foundCombo) {
@@ -1636,7 +1708,7 @@
           ...r,
           fixedQty: null,
           expanded: false,
-          draftPrefix: state.activeMode === 'ems' ? 'ED' : 'RJ',
+          draftPrefix: defaultPfx,
           draftStart8: '',
           entries: []
         }));
@@ -1653,14 +1725,22 @@
   }
 
   function findCombinationSolve(pool, k, totalQty, totalAmount) {
-    const sortedPool = [...pool].sort((a, b) => a.price - b.price);
+    // Deduplicate by price (prefer non-AR / non-heavy first) to keep search fast on large rate tables
+    const byPrice = new Map();
+    [...pool].sort((a, b) => (a.isAR ? 1 : 0) - (b.isAR ? 1 : 0)).forEach(r => {
+      if (!byPrice.has(r.price)) byPrice.set(r.price, r);
+    });
+    const sortedPool = Array.from(byPrice.values()).sort((a, b) => a.price - b.price);
     const n = sortedPool.length;
     const chosen = [];
     let result = null;
+    let checks = 0;
+    const MAX_CHECKS = 20000;
 
     function pick(startIdx) {
-      if (result) return;
+      if (result || checks >= MAX_CHECKS) return;
       if (chosen.length === k) {
+        checks++;
         const minP = chosen[0].price;
         const maxP = chosen[k - 1].price;
         if (totalQty * minP <= totalAmount && totalQty * maxP >= totalAmount) {
@@ -1675,11 +1755,24 @@
         chosen.push(sortedPool[i]);
         pick(i + 1);
         chosen.pop();
-        if (result) return;
+        if (result || checks >= MAX_CHECKS) return;
       }
     }
     pick(0);
     return result;
+  }
+
+  function toggleShowARPresets() {
+    const cb = document.getElementById('showARPresetsCheckbox');
+    state.showARPresets = cb ? cb.checked : !state.showARPresets;
+    saveState();
+    renderMainSolver();
+  }
+
+  function toggleShowHeavyWeights() {
+    state.showHeavyWeights = !state.showHeavyWeights;
+    saveState();
+    renderMainSolver();
   }
 
   /* ===================================================================== */
@@ -1692,9 +1785,25 @@
     const activeSelected = getActiveSelectedRates();
     const selectedMap = new Map(activeSelected.map(r => [r.id, r]));
 
+    const hasHeavy = tabList.some(r => r.heavy);
+    const heavyBtn = document.getElementById('btnToggleHeavyWeights');
+    if (heavyBtn) {
+      heavyBtn.style.display = hasHeavy ? 'inline-flex' : 'none';
+      heavyBtn.textContent = state.showHeavyWeights ? 'ซ่อนน้ำหนักหนัก ▴' : 'แสดงน้ำหนักเพิ่มเติม ▾';
+    }
+    const arCb = document.getElementById('showARPresetsCheckbox');
+    if (arCb) arCb.checked = !!state.showARPresets;
+
+    const visibleTabList = tabList.filter(item => {
+      if (selectedMap.has(item.id)) return true;
+      if (!state.showARPresets && item.isAR) return false;
+      if (!state.showHeavyWeights && item.heavy) return false;
+      return true;
+    });
+
     // Include custom rates if matching current mode
     const applicableCustom = state.customRates.filter(r => (r.mode || 'non_ems') === state.activeMode);
-    const list = [...tabList, ...applicableCustom];
+    const list = [...visibleTabList, ...applicableCustom];
 
     grid.innerHTML = list.map(item => {
       const selObj = selectedMap.get(item.id);
@@ -1737,6 +1846,26 @@
       avgEl.textContent = totalQty > 0 ? `เฉลี่ย ${(totalAmount / totalQty).toFixed(2)} ฿/ชิ้น` : '';
     }
 
+    const overallBox = document.getElementById('overallProgressBox');
+    const summaryList = document.getElementById('rateSummaryList');
+    const solNav = document.getElementById('solutionNav');
+    const diagArea = document.getElementById('diagnosticsArea');
+
+    if (totalQty <= 0 || totalAmount <= 0) {
+      currentSolutions = [];
+      renderPresetGrid({});
+      overallBox.innerHTML = `
+        <div style="text-align:center; color: var(--warning); font-weight:700; padding: 6px 0;">
+          📝 กรุณากรอก<b>จำนวนชิ้นรวม</b>และ<b>ค่าบริการรวม</b>ด้านบนเพื่อเริ่มคำนวณเกลี่ยเรท
+        </div>
+      `;
+      summaryList.innerHTML = '';
+      solNav.style.display = 'none';
+      diagArea.innerHTML = '';
+      renderPosVerificationLog();
+      return;
+    }
+
     let solveResult = solveRateDistribution(totalQty, totalAmount, activeSelected, false);
     if (solveResult.exactSolutions.length === 0 && activeSelected.length > 1) {
       solveResult = solveRateDistribution(totalQty, totalAmount, activeSelected, true);
@@ -1749,11 +1878,6 @@
 
     const activeSolution = currentSolutions[state.selectedSolutionIndex] || {};
     renderPresetGrid(activeSolution);
-
-    const overallBox = document.getElementById('overallProgressBox');
-    const summaryList = document.getElementById('rateSummaryList');
-    const solNav = document.getElementById('solutionNav');
-    const diagArea = document.getElementById('diagnosticsArea');
 
     if (activeSelected.length === 0) {
       overallBox.innerHTML = `
@@ -1825,7 +1949,7 @@
       // Quick prefix chips according to service mode
       const prefixChips = state.activeMode === 'ems'
         ? ['ED', 'EJ', 'EW']
-        : ['RJ', 'RB', 'RC', 'LP'];
+        : ['RJ', 'RB', 'RC', 'PB', 'LP'];
 
       // Drawer for recording barcodes
       let drawerHtml = '';
@@ -2100,35 +2224,68 @@
 
   function buildDiagnostics(totalQty, totalAmount, activeSelected) {
     const list = [];
-    const pool = state.activeMode === 'ems'
-      ? PRESET_GROUPS.ems
-      : [...(PRESET_GROUPS[state.currentPresetTab] || []), ...state.customRates];
-    const existingPrices = new Set(activeSelected.map(r => r.price));
+    if (totalQty <= 0 || totalAmount <= 0 || activeSelected.length === 0) return list;
 
-    for (const cand of pool) {
-      if (existingPrices.has(cand.price)) continue;
-      for (let q = 1; q <= 10; q++) {
-        const testRates = [...activeSelected, { ...cand, fixedQty: q }];
-        const res = solveRateDistribution(totalQty, totalAmount, testRates, false);
-        if (res.exactSolutions.length > 0) {
-          list.push({
-            text: `💡 หากเพิ่ม <b>เรท ${cand.price}฿ (${q} ชิ้น)</b> จะรวมได้ <b>${totalAmount.toLocaleString()}฿</b> พอดี`,
-            btnText: `+ เพิ่ม ${cand.price}฿`,
-            btnAction: `addSuggestedRate('${cand.id}', ${cand.price}, '${cand.label}', ${cand.isAR}, ${q})`
-          });
-          break;
-        }
+    // 1) If any selected rate has fixedQty locked, check if unlocking all solves it
+    const hasLocked = activeSelected.some(r => r.fixedQty !== null && r.fixedQty !== '' && !isNaN(r.fixedQty));
+    if (hasLocked) {
+      const unlockedTest = activeSelected.map(r => ({ ...r, fixedQty: null }));
+      let unlockRes = solveRateDistribution(totalQty, totalAmount, unlockedTest, false);
+      if (unlockRes.exactSolutions.length === 0 && unlockedTest.length > 1) {
+        unlockRes = solveRateDistribution(totalQty, totalAmount, unlockedTest, true);
       }
-      if (list.length >= 2) break;
+      if (unlockRes.exactSolutions.length > 0) {
+        list.push({
+          text: `🔓 มีเรทที่ล็อกจำนวนชิ้นไว้ ทำให้เกลี่ยไม่ได้ — หากปลดล็อกทั้งหมดจะลงตัว <b>${totalAmount.toLocaleString()}฿</b> พอดี`,
+          btnText: `🔓 ปลดล็อกทั้งหมด`,
+          btnAction: `unlockAllRates()`
+        });
+      }
     }
 
-    for (let d = 1; d <= 20; d++) {
+    // 2) Suggest adding missing rate(s), prioritizing fewest pieces first (q = 1, 2, ...)
+    const pool = state.activeMode === 'ems'
+      ? (PRESET_GROUPS.ems || [])
+      : [...(PRESET_GROUPS[state.currentPresetTab] || PRESET_GROUPS.reg), ...state.customRates.filter(r => r.mode !== 'ems')];
+    const existingPrices = new Set(activeSelected.map(r => r.price));
+    const maxQCheck = Math.min(15, Math.max(1, totalQty - 1));
+    const suggestedIds = new Set();
+    let addSugCount = 0;
+
+    for (let q = 1; q <= maxQCheck && addSugCount < 3; q++) {
+      for (const cand of pool) {
+        if (existingPrices.has(cand.price) || suggestedIds.has(cand.id)) continue;
+        const testRates = [...activeSelected, { ...cand, fixedQty: q }];
+        let res = solveRateDistribution(totalQty, totalAmount, testRates, false);
+        if (res.exactSolutions.length === 0 && activeSelected.length > 0) {
+          res = solveRateDistribution(totalQty, totalAmount, testRates, true);
+        }
+        if (res.exactSolutions.length > 0) {
+          suggestedIds.add(cand.id);
+          addSugCount++;
+          list.push({
+            text: `💡 ข้อสังเกต: หากมี <b>เรท ${cand.price}฿ (${cand.label}) อีก ${q} ชิ้น</b> จะรวมได้ <b>${totalAmount.toLocaleString()}฿</b> ตรงตามยอดที่ระบุพอดี`,
+            btnText: `+ เพิ่ม ${cand.price}฿ (${q} ชิ้น)`,
+            btnAction: `addSuggestedRateById('${cand.id}', ${q})`
+          });
+          if (addSugCount >= 3) break;
+        }
+      }
+    }
+
+    // 3) Check if totalAmount is off by +-1..30 baht
+    let amtSugCount = 0;
+    for (let d = 1; d <= 30 && amtSugCount < 2; d++) {
       for (const s of [-1, 1]) {
         const testAmt = totalAmount + d * s;
         if (testAmt <= 0) continue;
-        const res = solveRateDistribution(totalQty, testAmt, activeSelected, false);
+        let res = solveRateDistribution(totalQty, testAmt, activeSelected, false);
+        if (res.exactSolutions.length === 0 && activeSelected.length > 1) {
+          res = solveRateDistribution(totalQty, testAmt, activeSelected, true);
+        }
         if (res.exactSolutions.length > 0) {
           const msg = s > 0 ? `บวกขาด ${d}฿` : `บวกเกิน ${d}฿`;
+          amtSugCount++;
           list.push({
             text: `🧮 ถ้ายอดรวมเป็น <b>${testAmt.toLocaleString()}฿</b> (${msg}) จะลงตัวพอดี`,
             btnText: `ใช้ ${testAmt.toLocaleString()}฿`,
@@ -2137,7 +2294,30 @@
           break;
         }
       }
-      if (list.length >= 3) break;
+    }
+
+    // 4) Check if totalQty is off by +-1..3 pieces
+    for (let dq = 1; dq <= 3; dq++) {
+      let foundQtySug = false;
+      for (const s of [-1, 1]) {
+        const testQty = totalQty + dq * s;
+        if (testQty <= 0) continue;
+        let res = solveRateDistribution(testQty, totalAmount, activeSelected, false);
+        if (res.exactSolutions.length === 0 && activeSelected.length > 1) {
+          res = solveRateDistribution(testQty, totalAmount, activeSelected, true);
+        }
+        if (res.exactSolutions.length > 0) {
+          const msg = s > 0 ? `นับขาด ${dq} ชิ้น` : `นับเกิน ${dq} ชิ้น`;
+          list.push({
+            text: `📦 หรือหากจำนวนชิ้นเป็น <b>${testQty.toLocaleString()} ชิ้น</b> (${msg}) จะรวมได้ ${totalAmount.toLocaleString()}฿ พอดี`,
+            btnText: `ใช้ ${testQty} ชิ้น`,
+            btnAction: `setTargetQty(${testQty})`
+          });
+          foundQtySug = true;
+          break;
+        }
+      }
+      if (foundQtySug) break;
     }
 
     return list;
@@ -2159,14 +2339,17 @@
   /**
    * สลับแท็บบริการ:
    * - EMS จะถูกแยกเด็ดขาด ไม่ปนกับบริการอื่น
-   * - บริการทั่วไป (ลงทะเบียนเดิม, ใหม่, eCo-Post) สามารถรวมกันได้
+   * - บริการทั่วไป (ลงทะเบียน, eCo-Post, พัสดุไปรษณีย์) สามารถรวมกันได้
    */
   function switchServiceTab(tabKey) {
+    if (tabKey === 'reg_doc' || tabKey === 'reg_2568' || !PRESET_GROUPS[tabKey]) {
+      tabKey = tabKey === 'ems' ? 'ems' : 'reg';
+    }
     state.currentPresetTab = tabKey;
     const isEms = tabKey === 'ems';
     state.activeMode = isEms ? 'ems' : 'non_ems';
 
-    ['reg_doc', 'reg_2568', 'ecopost', 'ems'].forEach(k => {
+    ['reg', 'ecopost', 'parcel', 'ems'].forEach(k => {
       const btn = document.getElementById('tab_' + k);
       if (btn) {
         if (k === tabKey) {
@@ -2188,7 +2371,7 @@
       if (fuelWrap) fuelWrap.style.display = 'inline-flex';
     } else {
       noticeEl.className = 'service-category-badge non-ems-mode';
-      noticeText.textContent = '📮 หมวดไปรษณียภัณฑ์ & พัสดุ (สามารถรวมเรทลงทะเบียน/eCo-Post ด้วยกันได้)';
+      noticeText.textContent = '📮 หมวดไปรษณียภัณฑ์ & พัสดุ (สามารถรวมเรทลงทะเบียน/eCo-Post/พัสดุด้วยกันได้)';
       if (fuelWrap) fuelWrap.style.display = (tabKey === 'ecopost') ? 'inline-flex' : 'none';
     }
 
@@ -2238,7 +2421,7 @@
     } else {
       const tpl = findCatalogRateById(rateId);
       if (tpl) {
-        const defaultPfx = state.activeMode === 'ems' ? 'ED' : (state.currentPresetTab === 'ecopost' ? 'LP' : 'RJ');
+        const defaultPfx = getDefaultPrefixForTab();
         activeSelected.push({
           ...tpl,
           fixedQty: null,
@@ -2518,6 +2701,12 @@
     showToast(`เพิ่มเรท ${price}฿ เรียบร้อย`);
   }
 
+  function addSuggestedRateById(id, fixedQty) {
+    const cand = findCatalogRateById(id);
+    if (!cand) return;
+    addSuggestedRate(cand.id, cand.price, cand.label, cand.isAR, fixedQty);
+  }
+
   function addSuggestedRate(id, price, label, isAR, fixedQty) {
     const activeSelected = getActiveSelectedRates();
     const existing = activeSelected.find(r => r.id === id || (r.price === price && r.isAR === isAR));
@@ -2528,7 +2717,7 @@
         id, price, label, isAR, fixedQty,
         mode: state.activeMode,
         expanded: false,
-        draftPrefix: state.activeMode === 'ems' ? 'ED' : 'RJ',
+        draftPrefix: getDefaultPrefixForTab(),
         draftStart8: '',
         entries: []
       });
@@ -2537,9 +2726,17 @@
     updateAll();
   }
 
+  function setTargetQty(q) {
+    state.targetTotalQty = q;
+    document.getElementById('targetTotalQty').value = q;
+    state.selectedSolutionIndex = 0;
+    updateAll();
+  }
+
   function setTargetAmount(a) {
     state.targetTotalAmount = a;
     document.getElementById('targetTotalAmount').value = a;
+    state.selectedSolutionIndex = 0;
     updateAll();
   }
 
@@ -2841,7 +3038,11 @@
     if (!confirm(`ต้องการโหลดใบงาน "${job.title}" ขึ้นมาหน้าจอหลักหรือไม่?`)) return;
 
     state.activeMode = job.mode || 'non_ems';
-    state.currentPresetTab = job.tab || (state.activeMode === 'ems' ? 'ems' : 'reg_doc');
+    let restoredTab = job.tab || (state.activeMode === 'ems' ? 'ems' : 'reg');
+    if (restoredTab === 'reg_doc' || restoredTab === 'reg_2568' || !PRESET_GROUPS[restoredTab]) {
+      restoredTab = state.activeMode === 'ems' ? 'ems' : 'reg';
+    }
+    state.currentPresetTab = restoredTab;
     state.targetTotalQty = job.targetTotalQty || 0;
     state.targetTotalAmount = job.targetTotalAmount || 0;
     setActiveSelectedRates(JSON.parse(JSON.stringify(job.selectedRates || [])));
@@ -2896,7 +3097,7 @@
     loadState();
     document.getElementById('targetTotalQty').value = (state.targetTotalQty && state.targetTotalQty > 0) ? state.targetTotalQty : '';
     document.getElementById('targetTotalAmount').value = (state.targetTotalAmount && state.targetTotalAmount > 0) ? state.targetTotalAmount : '';
-    switchServiceTab(state.currentPresetTab || 'reg_doc');
+    switchServiceTab(state.currentPresetTab || 'reg');
     renderHistorySection();
   });
 </script>
