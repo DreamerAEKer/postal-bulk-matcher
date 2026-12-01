@@ -2362,9 +2362,53 @@
     }
 
     // 2) Suggest adding missing rate(s), prioritizing fewest pieces first (q = 1, 2, ...)
-    const pool = state.activeMode === 'ems'
+    const rawPool = state.activeMode === 'ems'
       ? (PRESET_GROUPS.ems || [])
       : [...(PRESET_GROUPS[state.currentPresetTab] || PRESET_GROUPS.reg), ...state.customRates.filter(r => r.mode !== 'ems')];
+
+    // Compute remaining qty/amount after locked rates to prioritize relevant missing rates
+    let lockedQ = 0, lockedA = 0;
+    const unlockedRates = [];
+    activeSelected.forEach(r => {
+      if (r.fixedQty !== null && r.fixedQty !== '' && !isNaN(r.fixedQty)) {
+        const q = Math.round(Number(r.fixedQty));
+        lockedQ += q;
+        lockedA += q * r.price;
+      } else {
+        unlockedRates.push(r);
+      }
+    });
+    const remQ = totalQty - lockedQ;
+    const remA = totalAmount - lockedA;
+    const remAvg = remQ > 0 ? (remA / remQ) : 0;
+    const minUnlockedP = unlockedRates.length > 0 ? Math.min(...unlockedRates.map(r => r.price)) : Infinity;
+    const maxUnlockedP = unlockedRates.length > 0 ? Math.max(...unlockedRates.map(r => r.price)) : -Infinity;
+    const needLower = remQ > 0 && unlockedRates.length > 0 && remA < remQ * minUnlockedP;
+    const needHigher = remQ > 0 && unlockedRates.length > 0 && remA > remQ * maxUnlockedP;
+
+    // Deduplicate pool by price (preferring non-AR) and sort by relevance to remAvg
+    const seenPoolPrice = new Set();
+    const pool = [...rawPool]
+      .sort((a, b) => (a.isAR ? 1 : 0) - (b.isAR ? 1 : 0))
+      .filter(r => {
+        if (seenPoolPrice.has(r.price)) return false;
+        seenPoolPrice.add(r.price);
+        return true;
+      })
+      .sort((a, b) => {
+        if ((a.isAR ? 1 : 0) !== (b.isAR ? 1 : 0)) return (a.isAR ? 1 : 0) - (b.isAR ? 1 : 0);
+        if (needLower) {
+          const aOk = a.price <= remAvg ? 0 : 1;
+          const bOk = b.price <= remAvg ? 0 : 1;
+          if (aOk !== bOk) return aOk - bOk;
+        } else if (needHigher) {
+          const aOk = a.price >= remAvg ? 0 : 1;
+          const bOk = b.price >= remAvg ? 0 : 1;
+          if (aOk !== bOk) return aOk - bOk;
+        }
+        return Math.abs(a.price - remAvg) - Math.abs(b.price - remAvg);
+      });
+
     const existingPrices = new Set(activeSelected.map(r => r.price));
     const maxQCheck = Math.min(15, Math.max(1, totalQty - 1));
     const suggestedIds = new Set();
@@ -2385,6 +2429,29 @@
             text: `💡 ข้อสังเกต: หากมี <b>เรท ${cand.price}฿ (${cand.label}) อีก ${q} ชิ้น</b> จะรวมได้ <b>${totalAmount.toLocaleString()}฿</b> ตรงตามยอดที่ระบุพอดี`,
             btnText: `+ เพิ่ม ${cand.price}฿ (${q} ชิ้น)`,
             btnAction: `addSuggestedRateById('${cand.id}', ${q})`
+          });
+          if (addSugCount >= 3) break;
+        }
+      }
+    }
+
+    // Fallback: test adding each candidate as an UNLOCKED rate (covers cases needing >15 pcs, e.g. 24฿ × 32 pcs)
+    if (addSugCount < 3) {
+      for (const cand of pool) {
+        if (existingPrices.has(cand.price) || suggestedIds.has(cand.id)) continue;
+        const testRates = [...activeSelected, { ...cand, fixedQty: null }];
+        let res = solveRateDistribution(totalQty, totalAmount, testRates, false);
+        if (res.exactSolutions.length === 0 && activeSelected.length > 0) {
+          res = solveRateDistribution(totalQty, totalAmount, testRates, true);
+        }
+        const validSol = res.exactSolutions.find(sol => (sol[cand.id] || 0) > 0);
+        if (validSol) {
+          suggestedIds.add(cand.id);
+          addSugCount++;
+          list.push({
+            text: `💡 ข้อสังเกต: หากเพิ่ม <b>เรท ${cand.price}฿ (${cand.label})</b> จะเกลี่ยให้ตรงยอด <b>${totalAmount.toLocaleString()}฿</b> ได้พอดี`,
+            btnText: `+ เพิ่มเรท ${cand.price}฿`,
+            btnAction: `addSuggestedRateById('${cand.id}', null)`
           });
           if (addSugCount >= 3) break;
         }
