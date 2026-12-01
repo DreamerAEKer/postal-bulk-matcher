@@ -1199,14 +1199,14 @@
     <div class="section-head">
       <div class="section-title">
         <span class="step-num">1</span>
-        <span>กรอกยอดรวม แล้วจิ้มเลือกเรทที่มี</span>
+        <span>ยอดรวม & เรทค่าบริการ</span>
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         <button class="btn-sm" onclick="openCaHelperModal()">
           🧮 ปิดยอด CA
         </button>
         <button class="btn-sm primary" onclick="autoFindBestRatesForService()">
-          ✨ แจงเรทอัตโนมัติ
+          ✨ แจงอัตโนมัติ
         </button>
       </div>
     </div>
@@ -1227,7 +1227,7 @@
 
     <!-- แถบแจ้งสถานะโหมดบริการ (EMS แยกเด็ดขาด / ลงทะเบียนรวมกันได้) -->
     <div id="serviceModeNotice" class="service-category-badge non-ems-mode">
-      <span id="serviceModeText">📮 หมวดไปรษณียภัณฑ์ & พัสดุ (สามารถรวมเรทลงทะเบียน/eCo-Post/พัสดุด้วยกันได้)</span>
+      <span id="serviceModeText">📮 ไปรษณียภัณฑ์ & พัสดุ (รวมเรทข้ามหมวดได้)</span>
       <label id="fuelChargeToggleWrap" style="display: none; font-size: 11.5px; font-weight: 800; background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; padding: 2px 8px; border-radius: 99px; cursor: pointer; align-items: center; gap: 4px;">
         <input type="checkbox" id="fuelChargeCheckbox" checked onchange="toggleFuelCharge()">
         <span>⛽ Fuel Charge (+3฿)</span>
@@ -1245,27 +1245,27 @@
         📦 พัสดุไปรษณีย์
       </button>
       <button class="srv-tab" id="tab_ems" onclick="switchServiceTab('ems')">
-        ⚡ EMS (แยกเฉพาะ)
+        ⚡ EMS
       </button>
     </div>
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
       <span style="font-size: 12px; font-weight: 700; color: #475569;" id="catalogSectionHint">
-        จิ้มเรทที่มีในใบนำส่ง (แตะซ้ำเพื่อลบออก):
+        เลือกเรทที่มีในใบนำส่ง
       </span>
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
         <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; background: #f8fafc; border: 1px solid #cbd5e1; padding: 2px 7px; border-radius: 7px;">
           <input type="checkbox" id="showARPresetsCheckbox" checked onchange="toggleShowARPresets()">
-          <span>แสดง +ตอบรับ (AR)</span>
+          <span>+ ตอบรับ (AR)</span>
         </label>
         <button class="btn-sm" id="btnToggleHeavyWeights" style="display: none; padding: 2px 7px; font-size: 11px;" onclick="toggleShowHeavyWeights()">
-          แสดงน้ำหนักเพิ่มเติม ▾
+          น้ำหนักเพิ่ม ▾
         </button>
         <button class="btn-sm" style="padding: 2px 7px; font-size: 11px;" onclick="clearActiveSelectedRates()">
-          🧹 ล้างเรทที่เลือก
+          ล้างเรท
         </button>
         <button class="btn-sm" style="padding: 2px 7px; font-size: 11px;" onclick="unlockAllRates()">
-          🔓 ปลดล็อกค่า
+          ปลดล็อก
         </button>
       </div>
     </div>
@@ -1294,7 +1294,7 @@
     <div class="section-head" style="margin-bottom:6px;">
       <div class="section-title">
         <span>📂</span>
-        <span>ประวัติใบงานที่บันทึกไว้ (<span id="onPageHistoryCount">0</span>)</span>
+        <span>ประวัติใบงาน (<span id="onPageHistoryCount">0</span>)</span>
       </div>
       <div style="display:flex; gap:5px;">
         <button class="btn-sm success" onclick="promptSaveCurrentJob()">💾 บันทึกงานนี้</button>
@@ -1304,9 +1304,6 @@
       </div>
     </div>
     <div id="onPageHistoryListWrap">
-      <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-        คุณสามารถกด <b>"📥 เรียกมาทำต่อ"</b> เพื่อนำข้อมูลกลับมาหน้าจอและคีย์งานต่อได้ทันที
-      </div>
       <div id="onPageHistoryList"></div>
     </div>
   </div>
@@ -1317,11 +1314,11 @@
     <div class="section-head">
       <div class="section-title">
         <span class="step-num">2</span>
-        <span>สรุปรันตามเรท (แตะแถวเพื่อลงเลขบาร์โค้ด)</span>
+        <span>สรุปรายเรท</span>
       </div>
       <div style="display: flex; gap: 5px;">
-        <button class="btn-sm success" onclick="promptSaveCurrentJob()">💾 บันทึกใบงาน</button>
-        <button class="btn-sm" onclick="copySummaryText()">📋 คัดลอกสรุป</button>
+        <button class="btn-sm success" onclick="promptSaveCurrentJob()">💾 บันทึก</button>
+        <button class="btn-sm" onclick="copySummaryText()">📋 คัดลอก</button>
       </div>
     </div>
 
@@ -1343,7 +1340,7 @@
   <!-- ===================================================================== -->
   <div class="card" style="padding: 10px;">
     <button class="pos-check-toggle" onclick="togglePosLogSection()">
-      <span id="posLogToggleTitle">🖥️ ตรวจสอบกับหน้าจอรับฝาก (0 รายการที่คีย์)</span>
+      <span id="posLogToggleTitle">🖥️ รายการเทียบหน้าจอ CA (0 รายการ)</span>
       <span id="posLogToggleArrow">กดเพื่อแสดง ▾</span>
     </button>
     <div id="posLogContainer" style="display: none;">
@@ -1398,13 +1395,13 @@
   <div class="modal-card">
     <div class="modal-header">
       <div class="modal-title">
-        <span>🧮 ตัวช่วยปิดยอดหน้าเครื่อง CA</span>
+        <span>🧮 ปิดยอด CA</span>
       </div>
       <button class="modal-close-btn" onclick="closeCaHelperModal()">✕</button>
     </div>
     <div class="modal-body">
       <div style="font-size:12px; color:var(--text-muted);">
-        กรอกจำนวนชิ้นและยอดเงินที่ยังขาดจากหน้าเครื่อง CA เพื่อหาเรทปิดยอดที่ลงตัว (แยกตอบรับ/ไม่ตอบรับได้)
+        ระบุจำนวนชิ้นและยอดที่ขาดเพื่อหาเรทปิดยอด
       </div>
 
       <div>
@@ -2034,7 +2031,7 @@
     const heavyBtn = document.getElementById('btnToggleHeavyWeights');
     if (heavyBtn) {
       heavyBtn.style.display = hasHeavy ? 'inline-flex' : 'none';
-      heavyBtn.textContent = state.showHeavyWeights ? 'ซ่อนน้ำหนักหนัก ▴' : 'แสดงน้ำหนักเพิ่มเติม ▾';
+      heavyBtn.textContent = state.showHeavyWeights ? 'ซ่อน ▴' : 'น้ำหนักเพิ่ม ▾';
     }
     const arCb = document.getElementById('showARPresetsCheckbox');
     if (arCb) arCb.checked = !!state.showARPresets;
@@ -2101,7 +2098,7 @@
       renderPresetGrid({});
       overallBox.innerHTML = `
         <div style="text-align:center; color: var(--warning); font-weight:700; padding: 6px 0;">
-          📝 กรุณากรอก<b>จำนวนชิ้นรวม</b>และ<b>ค่าบริการรวม</b>ด้านบนเพื่อเริ่มคำนวณเกลี่ยเรท
+          กรอกจำนวนชิ้นและค่าบริการรวมด้านบน
         </div>
       `;
       summaryList.innerHTML = '';
@@ -2127,7 +2124,7 @@
     if (activeSelected.length === 0) {
       overallBox.innerHTML = `
         <div style="text-align:center; color: var(--warning); font-weight:700; padding: 6px 0;">
-          👆 กรุณาจิ้มเลือกเรทราคาด้านบน หรือกดปุ่ม <b>"✨ แจงเรทอัตโนมัติ"</b>
+          เลือกเรทด้านบน หรือกด <b>✨ แจงอัตโนมัติ</b>
         </div>
       `;
       summaryList.innerHTML = '';
@@ -2346,14 +2343,14 @@
     let matchHeading = '';
     if (isExactMatch) {
       matchHeading = currentSolutions.length === 1
-        ? `✅ ยอดรวมตรงพอดี (คำตอบเดียวแม่นยำ 100%): ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} บาท`
-        : `✅ ยอดรวมตรงพอดี: ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} บาท`;
+        ? `✅ ลงตัว 100%: ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} ฿`
+        : `✅ ยอดตรง: ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} ฿`;
     } else {
       matchHeading = `⚠️ เรทที่เลือก: ${sumSolvedQty.toLocaleString()} ชิ้น = ${sumSolvedAmt.toLocaleString()} ฿ (เป้า ${totalQty} ชิ้น / ${totalAmount.toLocaleString()} ฿)`;
     }
 
     const multiSolHintHtml = (isExactMatch && currentSolutions.length > 1 && unlockedCount > 2)
-      ? `<div class="multi-sol-hint">💡 มีหลายคำตอบที่เป็นไปได้ — กรอกล็อกจำนวนเรทที่มีน้อยชิ้นอีก <b>${unlockedCount - 2} เรท</b> เพื่อให้เหลือ 2 เรทสุดท้ายคำนวณตรง 100%</div>`
+      ? `<div class="multi-sol-hint">💡 ล็อกเรทน้อยชิ้นอีก <b>${unlockedCount - 2} เรท</b> เพื่อให้คำนวณตรง 100%</div>`
       : '';
 
     overallBox.innerHTML = `
@@ -2438,7 +2435,7 @@
     const totalLoggedQty = allLogs.reduce((acc, item) => acc + item.qty, 0);
     const totalLoggedAmt = allLogs.reduce((acc, item) => acc + item.subtotal, 0);
 
-    titleEl.textContent = `🖥️ ตรวจสอบกับหน้าจอรับฝาก (${allLogs.length} บรรทัด | ${totalLoggedQty} ชิ้น = ${totalLoggedAmt.toLocaleString()}฿)`;
+    titleEl.textContent = `🖥️ รายการเทียบหน้าจอ CA (${allLogs.length} บรรทัด | ${totalLoggedQty} ชิ้น = ${totalLoggedAmt.toLocaleString()}฿)`;
     arrowEl.textContent = state.showPosLog ? 'ซ่อน ▴' : 'กดดู ▾';
     containerEl.style.display = state.showPosLog ? 'block' : 'none';
 
@@ -2497,8 +2494,8 @@
       }
       if (unlockRes.exactSolutions.length > 0) {
         list.push({
-          text: `🔓 มีเรทที่ล็อกจำนวนชิ้นไว้ ทำให้เกลี่ยไม่ได้ — หากปลดล็อกทั้งหมดจะลงตัว <b>${totalAmount.toLocaleString()}฿</b> พอดี`,
-          btnText: `🔓 ปลดล็อกทั้งหมด`,
+          text: `🔓 ปลดล็อกเรทที่ล็อกไว้ → เกลี่ยตรงยอด <b>${totalAmount.toLocaleString()}฿</b>`,
+          btnText: `ปลดล็อกทั้งหมด`,
           btnAction: `unlockAllRates()`
         });
       }
@@ -2569,8 +2566,8 @@
           suggestedIds.add(cand.id);
           addSugCount++;
           list.push({
-            text: `💡 ข้อสังเกต: หากมี <b>เรท ${cand.price}฿ (${cand.label}) อีก ${q} ชิ้น</b> จะรวมได้ <b>${totalAmount.toLocaleString()}฿</b> ตรงตามยอดที่ระบุพอดี`,
-            btnText: `+ เพิ่ม ${cand.price}฿ (${q} ชิ้น)`,
+            text: `💡 เพิ่มเรท <b>${cand.price}฿</b> (${cand.label}) อีก <b>${q} ชิ้น</b> → ตรงยอด`,
+            btnText: `+ เพิ่ม ${cand.price}฿`,
             btnAction: `addSuggestedRateById('${cand.id}', ${q})`
           });
           if (addSugCount >= 3) break;
@@ -2592,8 +2589,8 @@
           suggestedIds.add(cand.id);
           addSugCount++;
           list.push({
-            text: `💡 ข้อสังเกต: หากเพิ่ม <b>เรท ${cand.price}฿ (${cand.label})</b> จะเกลี่ยให้ตรงยอด <b>${totalAmount.toLocaleString()}฿</b> ได้พอดี`,
-            btnText: `+ เพิ่มเรท ${cand.price}฿`,
+            text: `💡 เพิ่มเรท <b>${cand.price}฿</b> (${cand.label}) → เกลี่ยตรงยอด`,
+            btnText: `+ เพิ่ม ${cand.price}฿`,
             btnAction: `addSuggestedRateById('${cand.id}', null)`
           });
           if (addSugCount >= 3) break;
@@ -2612,10 +2609,10 @@
           res = solveRateDistribution(totalQty, testAmt, activeSelected, true);
         }
         if (res.exactSolutions.length > 0) {
-          const msg = s > 0 ? `บวกขาด ${d}฿` : `บวกเกิน ${d}฿`;
+          const msg = s > 0 ? `ขาด ${d}฿` : `เกิน ${d}฿`;
           amtSugCount++;
           list.push({
-            text: `🧮 ถ้ายอดรวมเป็น <b>${testAmt.toLocaleString()}฿</b> (${msg}) จะลงตัวพอดี`,
+            text: `🧮 ยอดรวม <b>${testAmt.toLocaleString()}฿</b> (${msg}) → ลงตัวพอดี`,
             btnText: `ใช้ ${testAmt.toLocaleString()}฿`,
             btnAction: `setTargetAmount(${testAmt})`
           });
@@ -2635,9 +2632,9 @@
           res = solveRateDistribution(testQty, totalAmount, activeSelected, true);
         }
         if (res.exactSolutions.length > 0) {
-          const msg = s > 0 ? `นับขาด ${dq} ชิ้น` : `นับเกิน ${dq} ชิ้น`;
+          const msg = s > 0 ? `ขาด ${dq} ชิ้น` : `เกิน ${dq} ชิ้น`;
           list.push({
-            text: `📦 หรือหากจำนวนชิ้นเป็น <b>${testQty.toLocaleString()} ชิ้น</b> (${msg}) จะรวมได้ ${totalAmount.toLocaleString()}฿ พอดี`,
+            text: `📦 จำนวน <b>${testQty.toLocaleString()} ชิ้น</b> (${msg}) → ลงตัวพอดี`,
             btnText: `ใช้ ${testQty} ชิ้น`,
             btnAction: `setTargetQty(${testQty})`
           });
@@ -2695,11 +2692,11 @@
 
     if (isEms) {
       noticeEl.className = 'service-category-badge ems-mode';
-      noticeText.textContent = '⚡ หมวด EMS ในประเทศ (แยกบริการเฉพาะ ไม่ปนกับหมวดอื่น)';
+      noticeText.textContent = '⚡ EMS ในประเทศ (แยกหมวดเฉพาะ)';
       if (fuelWrap) fuelWrap.style.display = 'inline-flex';
     } else {
       noticeEl.className = 'service-category-badge non-ems-mode';
-      noticeText.textContent = '📮 หมวดไปรษณียภัณฑ์ & พัสดุ (สามารถรวมเรทลงทะเบียน/eCo-Post/พัสดุด้วยกันได้)';
+      noticeText.textContent = '📮 ไปรษณียภัณฑ์ & พัสดุ (รวมเรทข้ามหมวดได้)';
       if (fuelWrap) fuelWrap.style.display = (tabKey === 'ecopost') ? 'inline-flex' : 'none';
     }
 
@@ -3259,8 +3256,8 @@
 
     if (list.length === 0) {
       onPageList.innerHTML = `
-        <div style="text-align:center; padding:14px 8px; color:var(--text-muted); font-size:12.5px;">
-          📭 ยังไม่มีใบงานในประวัติ (เมื่อคุณกด "💾 บันทึกใบงาน" รายการจะถูกเก็บไว้ที่นี่ เพื่อให้กด <b>"📥 เรียกมาทำต่อ"</b> ได้ภายหลัง)
+        <div style="text-align:center; padding:10px 8px; color:var(--text-muted); font-size:12.5px;">
+          ยังไม่มีใบงานที่บันทึกไว้
         </div>
       `;
       return;
@@ -3588,13 +3585,13 @@
     const gapAmount = parseFloat(aEl ? aEl.value : 0) || 0;
 
     if (gapQty <= 0 || gapAmount <= 0) {
-      outEl.innerHTML = `<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:12.5px;">กรอกชิ้นที่ขาดและยอดเงินที่ขาดเพื่อดูเรทปิดยอดอัตโนมัติ</div>`;
+      outEl.innerHTML = `<div style="text-align:center; padding:10px; color:var(--text-muted); font-size:12.5px;">ระบุชิ้นและยอดที่ขาด</div>`;
       return;
     }
 
     const solutions = computeCaClosingSolutions(caHelperState.serviceTab, caHelperState.arMode, gapQty, gapAmount);
     if (solutions.length === 0) {
-      outEl.innerHTML = `<div style="text-align:center; padding:12px; background:#fef2f2; border:1px solid #fecaca; border-radius:9px; color:#b91c1c; font-size:12.5px; font-weight:700;">⚠️ ไม่พบชุดเรทที่รวมได้ ${gapQty} ชิ้น = ${gapAmount.toLocaleString()}฿ ในตัวเลือกนี้ (ลองเปลี่ยนเป็น "รวมทั้งคู่" หรือเช็กหมวดบริการ)</div>`;
+      outEl.innerHTML = `<div style="text-align:center; padding:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:9px; color:#b91c1c; font-size:12.5px; font-weight:700;">ไม่พบเรทที่ลงตัว — ลองสลับเป็น "รวมทั้งคู่"</div>`;
       return;
     }
 
